@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Hauswirtschaft – Wissenscheck Klasse 8</title>
+<style>
+:root {
+  --green: #1a7a4a;
+  --green-light: #e6f4ec;
+  --green-mid: #5bb887;
+  --amber: #b86a1a;
+  --amber-light: #fef3e2;
+  --red: #b81a1a;
+  --red-light: #fdeaea;
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --border: #e0dbd0;
+  --text: #1a1a1a;
+  --text-muted: #666;
+  --radius: 14px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; font-family: -apple-system, 'Helvetica Neue', sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
+
+/* SCREENS */
+.screen { display: none; height: 100vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ── START ── */
+#start-screen { align-items: center; justify-content: center; padding: 2rem; background: var(--bg); }
+.start-badge { background: var(--green); color: white; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 14px; border-radius: 99px; margin-bottom: 1.5rem; }
+.start-title { font-size: 30px; font-weight: 700; text-align: center; line-height: 1.2; margin-bottom: 0.5rem; }
+.start-sub { font-size: 15px; color: var(--text-muted); text-align: center; margin-bottom: 2.5rem; }
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 420px; margin-bottom: 2.5rem; }
+.info-tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; text-align: center; }
+.info-tile .num { font-size: 26px; font-weight: 700; color: var(--green); }
+.info-tile .lbl { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.start-btn { background: var(--green); color: white; border: none; border-radius: var(--radius); padding: 16px 48px; font-size: 17px; font-weight: 600; cursor: pointer; width: 100%; max-width: 420px; }
+.start-btn:active { transform: scale(0.98); }
+
+/* ── QUIZ ── */
+#quiz-screen { padding: 0; }
+.quiz-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 18px 10px; position: sticky; top: 0; z-index: 10; }
+.quiz-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.quiz-title { font-size: 13px; font-weight: 600; color: var(--green); }
+.q-count { font-size: 13px; color: var(--text-muted); }
+.prog-bg { height: 5px; background: #e8e4dc; border-radius: 99px; }
+.prog-fill { height: 5px; background: var(--green); border-radius: 99px; transition: width 0.4s; }
+
+.quiz-body { flex: 1; padding: 18px; }
+.section-tag { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 10px; }
+.q-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+.q-text { font-size: 16px; font-weight: 500; line-height: 1.55; margin-bottom: 16px; }
+.multi-hint { font-size: 12px; color: var(--amber); background: var(--amber-light); padding: 4px 10px; border-radius: 6px; margin-bottom: 12px; display: inline-block; }
+
+/* OPTIONS */
+.options { display: flex; flex-direction: column; gap: 10px; }
+.opt { background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px; padding: 13px 14px; font-size: 15px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all 0.15s; }
+.opt:active { transform: scale(0.99); }
+.opt-circle { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+.opt.selected { border-color: var(--green); background: var(--green-light); }
+.opt.selected .opt-circle { background: var(--green); border-color: var(--green); color: white; }
+.opt.correct { border-color: var(--green); background: var(--green-light); }
+.opt.correct .opt-circle { background: var(--green); border-color: var(--green); color: white; }
+.opt.wrong { border-color: var(--red); background: var(--red-light); }
+.opt.wrong .opt-circle { background: var(--red); border-color: var(--red); color: white; }
+
+.feedback-box { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 14px; line-height: 1.5; }
+.feedback-box.ok { background: var(--green-light); color: #0d4a28; border-left: 3px solid var(--green); }
+.feedback-box.ko { background: var(--red-light); color: #6b0f0f; border-left: 3px solid var(--red); }
+
+.check-btn { margin-top: 14px; background: var(--green); color: white; border: none; border-radius: 10px; padding: 13px 24px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; }
+.check-btn:disabled { opacity: 0.35; cursor: default; }
+
+/* DRAG */
+.drag-bank { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; background: #f0ede6; border: 1.5px dashed var(--border); border-radius: 10px; min-height: 48px; margin-bottom: 12px; }
+.drag-chip { padding: 8px 13px; background: white; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; cursor: pointer; user-select: none; transition: transform 0.1s; }
+.drag-chip:active { transform: scale(0.96); }
+.drag-chip.placed-ok { background: var(--green-light); border-color: var(--green-mid); color: #0d4a28; }
+.drag-chip.placed-ko { background: var(--red-light); border-color: #e07070; color: #6b0f0f; }
+.drop-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.drop-col h3 { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; line-height: 1.3; }
+.drop-zone { min-height: 56px; padding: 8px; background: white; border: 1.5px solid var(--border); border-radius: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+.drop-zone.over { border-color: var(--green); background: var(--green-light); }
+
+/* NAV */
+.quiz-nav { padding: 14px 18px; background: var(--surface); border-top: 1px solid var(--border); display: flex; gap: 10px; }
+.nav-btn { flex: 1; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 600; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.nav-btn:active { transform: scale(0.98); }
+.nav-btn.primary { background: var(--green); border-color: var(--green); color: white; flex: 2; }
+.nav-btn:disabled { opacity: 0.3; }
+
+/* ── SCORE ── */
+#score-screen { align-items: center; justify-content: center; padding: 2rem; background: var(--bg); }
+.score-circle { width: 140px; height: 140px; border-radius: 50%; background: var(--surface); border: 3px solid var(--green); display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 1.5rem; box-shadow: 0 0 0 8px var(--green-light); }
+.score-pct { font-size: 42px; font-weight: 700; color: var(--green); line-height: 1; }
+.score-frac { font-size: 14px; color: var(--text-muted); margin-top: 2px; }
+.score-title { font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 0.5rem; }
+.score-msg { font-size: 15px; color: var(--text-muted); text-align: center; margin-bottom: 2rem; line-height: 1.5; max-width: 340px; }
+.score-breakdown { width: 100%; max-width: 400px; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); padding: 1rem; margin-bottom: 2rem; }
+.score-breakdown h3 { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; font-weight: 600; }
+.score-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.score-row:last-child { border-bottom: none; }
+.score-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 6px; }
+.score-dot.ko { background: var(--red); }
+.restart-btn { background: var(--green); color: white; border: none; border-radius: var(--radius); padding: 15px 40px; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; max-width: 400px; }
+</style>
+</head>
+<body>
+
+<!-- START -->
+<div id="start-screen" class="screen active">
+  <div class="start-badge">Hauswirtschaft · Klasse 8</div>
+  <div class="start-title">Wissenscheck</div>
+  <div class="start-sub">Teste dein Wissen aus dem Unterricht</div>
+  <div class="info-grid">
+    <div class="info-tile"><div class="num">20</div><div class="lbl">Aufgaben</div></div>
+    <div class="info-tile"><div class="num">5</div><div class="lbl">Themenblöcke</div></div>
+    <div class="info-tile"><div class="num">3</div><div class="lbl">Aufgabentypen</div></div>
+    <div class="info-tile"><div class="num">✓</div><div class="lbl">Sofort-Feedback</div></div>
+  </div>
+  <button class="start-btn" onclick="startQuiz()">Jetzt starten</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz-screen" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-top">
+      <span class="quiz-title">Hauswirtschaft Klasse 8</span>
+      <span class="q-count" id="q-count">1 / 20</span>
+    </div>
+    <div class="prog-bg"><div class="prog-fill" id="prog-fill" style="width:5%"></div></div>
+  </div>
+  <div class="quiz-body" id="quiz-body"></div>
+  <div class="quiz-nav">
+    <button class="nav-btn" id="prev-btn" onclick="navigate(-1)" disabled>← Zurück</button>
+    <button class="nav-btn primary" id="next-btn" onclick="navigate(1)">Weiter →</button>
+  </div>
+</div>
+
+<!-- SCORE -->
+<div id="score-screen" class="screen">
+  <div class="score-circle">
+    <div class="score-pct" id="s-pct"></div>
+    <div class="score-frac" id="s-frac"></div>
+  </div>
+  <div class="score-title" id="s-title"></div>
+  <div class="score-msg" id="s-msg"></div>
+  <div class="score-breakdown">
+    <h3>Ergebnis nach Themenblock</h3>
+    <div id="s-breakdown"></div>
+  </div>
+  <button class="restart-btn" onclick="restart()">Nochmal versuchen</button>
+</div>
+
+<script>
+const Q=[
+{s:"Budget & Einkaufen",t:"single",q:"Du hast noch 60 € bis Ende des Monats. Was ist die klügste erste Maßnahme?",o:["Sofort alles kaufen, was du dir vorstellst","Einen Einkaufszettel schreiben und Preise vergleichen","Lieferdienste nutzen, weil es Zeit spart","Abwarten und nichts kaufen"],a:[1],fb:"Mit einem Einkaufszettel weißt du genau, was du brauchst – und vergleichst Preise, bevor du im Laden bist."},
+{s:"Budget & Einkaufen",t:"multi",q:"Welche Lebensmittel sind besonders günstig und gleichzeitig sättigend? (Mehrere möglich)",o:["Linsen und Bohnen","Frisches Sushi","Kartoffeln","Haferflocken","Fertiggerichte"],a:[0,2,3],fb:"Hülsenfrüchte, Kartoffeln und Haferflocken gehören zu den günstigsten und nährstoffreichsten Grundnahrungsmitteln."},
+{s:"Budget & Einkaufen",t:"single",q:"Was bedeutet 'saisonale Ware' beim Lebensmitteleinkauf?",o:["Produkte, die nur im Sommer erhältlich sind","Lebensmittel, die gerade regional geerntet werden und deshalb günstiger sind","Eingefrorene Vorräte aus dem Vorjahr","Spezielle Festtagsprodukte"],a:[1],fb:"Saisonale Produkte werden in der Nähe angebaut, haben kurze Transportwege und kosten daher oft deutlich weniger."},
+{s:"Budget & Einkaufen",t:"multi",q:"Was hilft beim Einkaufen mit wenig Geld? (Mehrere möglich)",o:["Einkaufsliste vorher schreiben","Immer Markenprodukte wählen","Eigenmarken (z.B. ja!, rewe bio) beachten","Kühlschrank vorher prüfen","Spontan kaufen, was verlockend aussieht"],a:[0,2,3],fb:"Vorbereitung ist alles: Liste, Kühlschrankcheck und offener Blick für Eigenmarken sparen am meisten."},
+{s:"Budget & Einkaufen",t:"single",q:"Wozu dient ein Wochenplan fürs Kochen?",o:["Er ist ein Diätplan vom Arzt","Er zeigt, welche Mahlzeiten die Woche geplant sind – so kauft man gezielt ein","Er ist ein Sportplan für die Woche","Er regelt Haushaltsreparaturen"],a:[1],fb:"Mit einem Wochenplan kaufst du nur das, was du wirklich kochst – kein Verderb, kein Geldverschwendung."},
+{s:"Hygiene & Lebensmittel",t:"single",q:"Was unterscheidet das MHD vom Verbrauchsdatum?",o:["Beide bedeuten dasselbe – danach sofort wegwerfen","Das MHD ist ein Sicherheitsdatum wie das Verbrauchsdatum","Beim MHD entscheiden Augen und Nase. Das Verbrauchsdatum ist ein echtes Sicherheitsdatum","Das Verbrauchsdatum gilt nur für Gemüse"],a:[2],fb:"MHD heißt: 'mindestens haltbar bis' – danach oft noch gut. Das Verbrauchsdatum (z.B. bei Hackfleisch) ist ein Sicherheitsdatum."},
+{s:"Hygiene & Lebensmittel",t:"multi",q:"Was gehört zur guten Küchenhygiene? (Mehrere möglich)",o:["Hände waschen vor dem Kochen","Rohes Fleisch und Salat auf einem Brett","Schneidbretter für Fleisch und Gemüse trennen","Arbeitsflächen nach dem Kochen reinigen","Haare offen lassen ist harmlos"],a:[0,2,3],fb:"Getrennte Bretter und saubere Hände verhindern die Übertragung von Keimen – das nennt man Kreuzverunreinigung vermeiden."},
+{s:"Hygiene & Lebensmittel",t:"single",q:"Auf welche Temperatur sollte ein Kühlschrank eingestellt sein?",o:["10–15 °C","2–5 °C","0 °C (immer gefroren)","8–10 °C"],a:[1],fb:"Bei 2–5 °C verlangsamt sich das Bakterienwachstum am stärksten, ohne die Lebensmittel einzufrieren."},
+{s:"Hygiene & Lebensmittel",t:"single",q:"Was versteht man unter Kreuzverunreinigung in der Küche?",o:["Wenn Topfdeckel kreuzen","Übertragung von Keimen von einem Lebensmittel auf ein anderes, z.B. über ein Brett","Wenn zwei Rezepte gleichzeitig gekocht werden","Wenn Lebensmittel wechselweise gefroren und aufgetaut werden"],a:[1],fb:"Typisches Beispiel: Nach dem Schneiden von rohem Hühnchen das Brett nicht waschen und dann Salat schneiden."},
+{s:"Hygiene & Lebensmittel",t:"multi",q:"Welche Lebensmittel lassen sich gut einfrieren? (Mehrere möglich)",o:["Brot","Frische Milch (ungeöffnet)","Kräuter","Fleisch","Rohe Eier in der Schale"],a:[0,2,3],fb:"Brot, Kräuter und Fleisch eignen sich hervorragend zum Einfrieren. Frische Milch und rohe Eier in der Schale dagegen nicht."},
+{s:"Nachhaltigkeit",t:"single",q:"Was bringt der Kauf regionaler Produkte für die Umwelt?",o:["Es schadet der Umwelt – Regionalbauern düngen mehr","Kürzere Transportwege bedeuten weniger CO₂-Ausstoß","Regionale Produkte sind immer teurer, das ist ihr einziger Nachteil","Es macht keinen Unterschied"],a:[1],fb:"Weniger Transportweg = weniger Treibhausgase. Außerdem werden lokale Bauernhöfe unterstützt."},
+{s:"Nachhaltigkeit",t:"multi",q:"Was hilft aktiv gegen Lebensmittelverschwendung? (Mehrere möglich)",o:["Reste kreativ weiterverwenden (Resteküche)","Das billigste Produkt kaufen, egal was","Lebensmittel richtig lagern","So viel kaufen wie möglich auf Vorrat","Überschüsse auf Foodsharing-Plattformen weitergeben"],a:[0,2,4],fb:"Resteküche, richtige Lagerung und Foodsharing sind die drei wirkungsvollsten Maßnahmen."},
+{s:"Nachhaltigkeit",t:"single",q:"Wie viele Tonnen Lebensmittel werden in Deutschland jährlich weggeworfen?",o:["Ca. 500.000 Tonnen","Ca. 2 Millionen Tonnen","Ca. 11 Millionen Tonnen","Ca. 50 Millionen Tonnen"],a:[2],fb:"Rund 11 Millionen Tonnen – das ist mehr CO₂ als der gesamte Flugverkehr in Deutschland verursacht."},
+{s:"Nachhaltigkeit",t:"single",q:"Was spart beim Kochen Energie?",o:["Immer den größten Topf verwenden","Deckel auf den Topf und Restwärme nutzen","Wasser kalt ohne Deckel aufsetzen","Herd immer auf höchste Stufe stellen"],a:[1],fb:"Ein Deckel reduziert den Energieverbrauch um bis zu 30 %. Restwärme auf dem Herd kann man für die letzten Minuten nutzen."},
+{s:"Drag & Drop 1",t:"drag",q:"Ordne zu: Was gehört zur Lagerung, was zur Verschwendungsreduzierung?",cats:["Lebensmittel richtig lagern","Gegen Lebensmittelverschwendung"],items:["Kühlschrank 2–5 °C","Keller für Kartoffeln","Einfrieren","Resteküche","Foodsharing","Portionen planen"],cor:[[0,1],[2,3,4,5]],fb:"Kühlen und Kellern = Lagerung. Einfrieren, Resteküche, Foodsharing und Planung = gegen Verschwendung."},
+{s:"Drag & Drop 2",t:"drag",q:"Ordne die Hygienemaßnahmen den richtigen Bereichen zu.",cats:["Persönliche Hygiene","Küchenreinigung"],items:["Hände waschen","Haare zusammenbinden","Arbeitsflächen reinigen","Sauberes Tuch nutzen","Schmuck ablegen","Schneidbretter reinigen"],cor:[[0,1,4],[2,3,5]],fb:"Persönlich: Hände, Haare, Schmuck. Küche: Flächen, Tücher, Bretter."},
+{s:"Drag & Drop 3",t:"drag",q:"Ordne die Lebensmittel zu: MHD oder Verbrauchsdatum?",cats:["Mindesthaltbarkeitsdatum (MHD)","Verbrauchsdatum ⚠"],items:["Nudeln","Hackfleisch","Joghurt","Roher Fisch","Cornflakes","Tiefkühlpizza"],cor:[[0,2,4],[1,3,5]],fb:"MHD: haltbare Produkte (Nudeln, Joghurt, Cornflakes). Verbrauchsdatum: leicht verderblich (Hackfleisch, Fisch)."},
+{s:"Abschlussrunde",t:"single",q:"Welches Haushaltsgerät verbraucht über das Jahr gesehen am meisten Strom?",o:["Mikrowelle","Backofen","Wasserkocher","Kühlschrank (läuft 24/7)"],a:[3],fb:"Der Kühlschrank läuft ohne Unterbrechung und verbraucht deshalb über das Jahr am meisten Energie."},
+{s:"Abschlussrunde",t:"multi",q:"Welche Nährstoffe liefern Hülsenfrüchte (Linsen, Bohnen)? (Mehrere möglich)",o:["Viel Eiweiß","Ballaststoffe","Sehr viel gesättigtes Fett","Komplexe Kohlenhydrate","Wenig Kalorien"],a:[0,1,3],fb:"Hülsenfrüchte sind proteinreich, ballaststoffreich und liefern komplexe Kohlenhydrate – ideal und günstig!"},
+{s:"Abschlussrunde",t:"single",q:"Was ist 'Resteküche'?",o:["Ein Restaurant für alte Speisen","Das kreative Verwenden übrig gebliebener Zutaten für neue Gerichte","Eine Küche ohne Kühlschrank","Das geregelte Entsorgen von Lebensmitteln"],a:[1],fb:"Resteküche bedeutet: Was übrig bleibt, wird zu etwas Neuem. Suppen, Aufläufe, Salate – es gibt immer eine Lösung!"}
+];
+
+let cur=0, answers=Array(Q.length).fill(null), dragSt={};
+
+function startQuiz(){
+  show('quiz-screen');
+  renderQ();
+}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id!=='quiz-screen') return;
+  document.getElementById('quiz-body').scrollTop=0;
+}
+
+function renderQ(){
+  const q=Q[cur];
+  document.getElementById('q-count').textContent=(cur+1)+' / '+Q.length;
+  document.getElementById('prog-fill').style.width=((cur+1)/Q.length*100)+'%';
+  document.getElementById('prev-btn').disabled=cur===0;
+  document.getElementById('next-btn').textContent=cur===Q.length-1?'Auswertung →':'Weiter →';
+
+  let html=`<div class="section-tag">${q.s}</div><div class="q-card"><div class="q-text">${q.q}</div>`;
+
+  if(q.t==='multi') html+=`<div class="multi-hint">Mehrere Antworten möglich</div>`;
+
+  if(q.t==='single'||q.t==='multi'){
+    const done=answers[cur]!==null;
+    html+=`<div class="options">`;
+    q.o.forEach((o,i)=>{
+      let cls='opt';
+      let icon='';
+      if(done){
+        if(q.a.includes(i)){cls+=' correct';icon='✓';}
+        else if(answers[cur].includes(i)){cls+=' wrong';icon='✗';}
+      } else {
+        const sel=dragSt['sel_'+cur]||[];
+        if(sel.includes(i)) cls+=' selected';
+      }
+      html+=`<div class="${cls}" onclick="pick(${i})"><div class="opt-circle">${icon}</div>${o}</div>`;
+    });
+    html+=`</div>`;
+    if(q.t==='multi'&&!done) html+=`<button class="check-btn" id="chk-btn" onclick="submitMulti()"${(dragSt['sel_'+cur]||[]).length===0?' disabled':''}>Antwort prüfen</button>`;
+    if(done){
+      const ok=q.a.every(v=>answers[cur].includes(v))&&answers[cur].every(v=>q.a.includes(v));
+      html+=`<div class="feedback-box ${ok?'ok':'ko'}">${ok?'✓ Richtig! ':'✗ Nicht ganz. '}${q.fb}</div>`;
+    }
+  } else if(q.t==='drag'){
+    html+=renderDrag(q);
+  }
+  html+=`</div>`;
+  document.getElementById('quiz-body').innerHTML=html;
+  document.getElementById('quiz-body').scrollTop=0;
+  if(q.t==='drag') bindDrag(q);
+}
+
+function pick(i){
+  const q=Q[cur];
+  if(answers[cur]!==null) return;
+  if(q.t==='single'){
+    answers[cur]=[i];
+    renderQ();
+  } else {
+    if(!dragSt['sel_'+cur]) dragSt['sel_'+cur]=[];
+    const s=dragSt['sel_'+cur];
+    const idx=s.indexOf(i);
+    if(idx>=0) s.splice(idx,1); else s.push(i);
+    renderQ();
+  }
+}
+
+function submitMulti(){
+  const q=Q[cur];
+  const sel=dragSt['sel_'+cur]||[];
+  answers[cur]=sel.length?[...sel]:[-1];
+  renderQ();
+}
+
+function renderDrag(q){
+  const st=dragSt['drag_'+cur]||{pl:{0:[],1:[]},done:false};
+  const placed=Object.values(st.pl).flat();
+  let html=`<div class="drag-bank" id="drag-bank">`;
+  q.items.forEach((item,i)=>{
+    if(!placed.includes(i)) html+=`<div class="drag-chip" data-idx="${i}" onclick="chipClick(${i},'bank')">${item}</div>`;
+  });
+  html+=`</div><div class="drop-cols">`;
+  q.cats.forEach((cat,ci)=>{
+    html+=`<div><h3>${cat}</h3><div class="drop-zone" id="dz-${ci}">`;
+    (st.pl[ci]||[]).forEach(idx=>{
+      let cls='drag-chip';
+      if(st.done) cls+=q.cor[ci].includes(idx)?' placed-ok':' placed-ko';
+      html+=`<div class="${cls}" data-idx="${idx}" onclick="chipClick(${idx},${ci})">${q.items[idx]}</div>`;
+    });
+    html+=`</div></div>`;
+  });
+  html+=`</div>`;
+  if(!st.done) html+=`<button class="check-btn" onclick="checkDrag()">Antwort prüfen</button>`;
+  if(st.done){
+    const ok=q.cor.every((arr,ci)=>{const p=st.pl[ci]||[];return arr.length===p.length&&arr.every(v=>p.includes(v));});
+    html+=`<div class="feedback-box ${ok?'ok':'ko'}">${ok?'✓ Richtig! ':'✗ Nicht ganz. '}${q.fb}</div>`;
+  }
+  return html;
+}
+
+let chipSelected=null;
+function chipClick(idx,from){
+  const q=Q[cur];
+  const st=dragSt['drag_'+cur]||{pl:{0:[],1:[]},done:false};
+  if(st.done) return;
+  dragSt['drag_'+cur]=st;
+  if(chipSelected===null){
+    chipSelected={idx,from};
+    document.querySelectorAll('.drag-chip').forEach(c=>{
+      if(parseInt(c.dataset.idx)===idx) c.style.outline='2px solid #1a7a4a';
+    });
+    return;
+  }
+  // place or swap
+  if(typeof from==='number'){
+    // clicked on a drop zone item or empty zone — place selected into this zone
+    // first remove from original
+    if(chipSelected.from==='bank'){
+      // already not in pl
+    } else {
+      const arr=st.pl[chipSelected.from];
+      const i2=arr.indexOf(chipSelected.idx);
+      if(i2>=0) arr.splice(i2,1);
+    }
+    // remove idx from wherever if it's in a zone
+    [0,1].forEach(z=>{const i2=st.pl[z].indexOf(idx);if(i2>=0)st.pl[z].splice(i2,1);});
+    // if clicked on zone number
+    if(typeof from==='number'){
+      if(!st.pl[from]) st.pl[from]=[];
+      // also remove selected from pl
+      [0,1].forEach(z=>{const i2=st.pl[z].indexOf(chipSelected.idx);if(i2>=0)st.pl[z].splice(i2,1);});
+      st.pl[from].push(chipSelected.idx);
+    }
+  } else if(from==='bank'){
+    // clicked bank chip while something selected – swap: put selected back, pick this one
+    if(chipSelected.from!=='bank'){
+      const arr=st.pl[chipSelected.from];
+      const i2=arr.indexOf(chipSelected.idx);
+      if(i2>=0) arr.splice(i2,1);
+    }
+  }
+  chipSelected=null;
+  dragSt['drag_'+cur]=st;
+  renderQ();
+  bindDrag(q);
+}
+
+function bindDrag(q){
+  chipSelected=null;
+  const st=dragSt['drag_'+cur]||{pl:{0:[],1:[]},done:false};
+  dragSt['drag_'+cur]=st;
+  // Touch drag for chips
+  let dragging=null;
+  document.querySelectorAll('.drag-chip[data-idx]').forEach(chip=>{
+    chip.addEventListener('touchstart',e=>{
+      dragging=parseInt(chip.dataset.idx);
+      chip.style.opacity='0.5';
+      e.preventDefault();
+    },{passive:false});
+    chip.addEventListener('touchend',e=>{
+      chip.style.opacity='1';
+      if(!dragging) return;
+      const t=e.changedTouches[0];
+      const el=document.elementFromPoint(t.clientX,t.clientY);
+      if(!el) {dragging=null;return;}
+      const dz=el.closest('.drop-zone');
+      if(dz){
+        const ci=parseInt(dz.id.replace('dz-',''));
+        if(!st.pl[ci]) st.pl[ci]=[];
+        // remove from wherever
+        [0,1].forEach(z=>{const i=st.pl[z].indexOf(dragging);if(i>=0)st.pl[z].splice(i,1);});
+        st.pl[ci].push(dragging);
+        dragSt['drag_'+cur]=st;
+        renderQ();bindDrag(q);
+      }
+      // if dropped back on bank
+      const bank=el.closest('#drag-bank');
+      if(bank){
+        [0,1].forEach(z=>{const i=st.pl[z].indexOf(dragging);if(i>=0)st.pl[z].splice(i,1);});
+        dragSt['drag_'+cur]=st;
+        renderQ();bindDrag(q);
+      }
+      dragging=null;
+      e.preventDefault();
+    },{passive:false});
+  });
+  document.querySelectorAll('.drop-zone').forEach((dz,ci)=>{
+    dz.addEventListener('click',()=>{
+      if(!chipSelected) return;
+      if(!st.pl[ci]) st.pl[ci]=[];
+      if(chipSelected.from!=='bank'){[0,1].forEach(z=>{const i=st.pl[z].indexOf(chipSelected.idx);if(i>=0)st.pl[z].splice(i,1);});}
+      // also remove from bank side (just ensure not double)
+      [0,1].forEach(z=>{const i=st.pl[z].indexOf(chipSelected.idx);if(i>=0)st.pl[z].splice(i,1);});
+      st.pl[ci].push(chipSelected.idx);
+      chipSelected=null;
+      dragSt['drag_'+cur]=st;
+      renderQ();bindDrag(q);
+    });
+  });
+}
+
+function checkDrag(){
+  const q=Q[cur];
+  const st=dragSt['drag_'+cur]||{pl:{0:[],1:[]},done:false};
+  st.done=true;
+  dragSt['drag_'+cur]=st;
+  let ok=q.cor.every((arr,ci)=>{const p=st.pl[ci]||[];return arr.length===p.length&&arr.every(v=>p.includes(v));});
+  answers[cur]=ok?[1]:[];
+  renderQ();
+  bindDrag(q);
+}
+
+function navigate(dir){
+  if(dir===1&&cur===Q.length-1){showScore();return;}
+  cur=Math.max(0,Math.min(Q.length-1,cur+dir));
+  renderQ();
+}
+
+function showScore(){
+  show('score-screen');
+  let pts=0;
+  Q.forEach((q,i)=>{
+    const a=answers[i];
+    if(!a) return;
+    if(q.t==='drag'){
+      const st=dragSt['drag_'+i]||{};
+      if(st.done&&q.cor.every((arr,ci)=>{const p=st.pl[ci]||[];return arr.length===p.length&&arr.every(v=>p.includes(v));})) pts++;
+    } else {
+      if(a.length===q.a.length&&q.a.every(v=>a.includes(v))) pts++;
+    }
+  });
+  const pct=Math.round(pts/Q.length*100);
+  document.getElementById('s-pct').textContent=pct+'%';
+  document.getElementById('s-frac').textContent=pts+' / '+Q.length;
+  document.getElementById('s-title').textContent=pct>=80?'Sehr gut gemacht!':pct>=60?'Gut – weiter üben!':'Noch nicht ganz da';
+  document.getElementById('s-msg').textContent=pct>=80?'Du beherrschst die Themen der Klasse 8 sicher.':pct>=60?'Fast! Wiederhole die Themen, bei denen du unsicher warst.':'Schau dir die Infoblätter nochmal an – du schaffst das!';
+  const sections=[...new Set(Q.map(q=>q.s))];
+  let bk='';
+  sections.forEach(sec=>{
+    const qs=Q.map((q,i)=>({q,i})).filter(({q})=>q.s===sec);
+    const ok=qs.filter(({i})=>{
+      const a=answers[i];if(!a)return false;
+      const q=Q[i];
+      if(q.t==='drag'){const st=dragSt['drag_'+i]||{};return st.done&&q.cor.every((arr,ci)=>{const p=st.pl[ci]||[];return arr.length===p.length&&arr.every(v=>p.includes(v));});}
+      return a.length===q.a.length&&q.a.every(v=>a.includes(v));
+    }).length;
+    bk+=`<div class="score-row"><span><span class="score-dot${ok<qs.length?' ko':''}"></span>${sec}</span><span>${ok}/${qs.length}</span></div>`;
+  });
+  document.getElementById('s-breakdown').innerHTML=bk;
+}
+
+function restart(){
+  cur=0;answers=Array(Q.length).fill(null);dragSt={};chipSelected=null;
+  show('quiz-screen');renderQ();
+}
+</script>
+</body>
+</html>
